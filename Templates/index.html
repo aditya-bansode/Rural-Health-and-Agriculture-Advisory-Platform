@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroSmart - AI-Powered Agriculture Advisory Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="landing-body">
+
+    <!-- CANVAS BACKGROUND -->
+    <canvas id="particleCanvas" class="particles"></canvas>
+
+    <!-- NAVIGATION BAR -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="logo">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-emerald);">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+                Agro<span>Smart</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="#features">Features</a></li>
+                <li><a href="#why-us">Why Us</a></li>
+                <li><a href="#stats">Performance</a></li>
+            </ul>
+            <div class="nav-actions">
+                {% if session.get('user') %}
+                    <a href="/dashboard" class="btn btn-secondary btn-small">Dashboard</a>
+                    <a href="/logout" class="btn btn-primary btn-small">Logout</a>
+                {% else %}
+                    <a href="/login" class="btn btn-secondary btn-small">Login</a>
+                    <a href="/register" class="btn btn-primary btn-small">Sign Up</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <h1>AI-Powered Platform for <span>Agriculture Intelligence</span></h1>
+        <p>
+            Maximize crop yield, receive expert advisory, monitor live markets, and safeguard your health with our unified AI system built for modern farming.
+        </p>
+        <div class="hero-buttons">
+            {% if session.get('user') %}
+                <a href="/dashboard" class="btn btn-primary">Go to Dashboard</a>
+                <a href="#features" class="btn btn-secondary">Explore Features</a>
+            {% else %}
+                <a href="/register" class="btn btn-primary">Get Started Free</a>
+                <a href="/login" class="btn btn-secondary">Login to Platform</a>
+            {% endif %}
+        </div>
+        <div class="hero-img-container">
+            <div class="hero-img"></div>
+        </div>
+    </section>
+
+    <!-- FEATURES SECTION -->
+    <section id="features" class="section-header">
+        <h2>Intelligent Platform Features</h2>
+        <p>State-of-the-art tools and AI modules designed to empower everyday farming decisions.</p>
+    </section>
+
+    <section class="features-container">
+        <!-- SMART FARMING -->
+        <div class="card">
+            <div class="card-img-placeholder">
+                <div class="card-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15.5h-2v-2h2v2zm0-4h-2V7h2v6.5z"/>
+                        <path d="M12 8l-2 3h4l-2 3"/>
+                    </svg>
+                </div>
+            </div>
+            <div class="card-content">
+                <h3>Smart Farming AI</h3>
+                <p class="desc">
+                    Get precise, machine-learning-powered crop recommendations using complex soil attributes, seasonal variations, and rainfall data.
+                </p>
+                <ul class="card-features">
+                    <li>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Advanced soil attribute analysis
+                    </li>
+                    <li>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Predictive machine learning models
+                    </li>
+                    <li>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Optimized crop yield planning
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- FARMER ADVISORY -->
+        <div class="card">
+            <div class="card-img-placeholder">
+                <div class="card-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                </div>
+            </div>
+            <div class="card-content">
+                <h3>Expert Advisory</h3>
+                <p class="desc">
+                    Get tailored guidance on optimized fertilizer selection, smart irrigation schedules, and modern sustainable farming methodologies.
+                </p>
+                <ul class="card-features">
+                    <li>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        NPK fertilizer recommendations
+                    </li>
+                    <li>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Smart watering frequency calculators
+                    </li>
+                    <li>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Automated and manual custom lookups
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- HEALTH SUPPORT -->
+        <div class="card">
+            <div class="card-img-placeholder">
+                <div class="card-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                </div>
+            </div>
+            <div class="card-content">
+                <h3>Health Guidance</h3>
+                <p class="desc">
+                    Access vital health and wellness awareness, chemical safety guidelines, seasonal protections, and critical emergency first aid advice.
+                </p>
+                <ul class="card-features">
+                    <li>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Pesticide handling safety tips
+                    </li>
+                    <li>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        First aid virtual response checker
+                    </li>
+                    <li>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Seasonal heat and moisture protection
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- WEATHER INTELLIGENCE -->
+        <div class="card">
+            <div class="card-img-placeholder">
+                <div class="card-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 8.58"></path>
+                    </svg>
+                </div>
+            </div>
+            <div class="card-content">
+                <h3>Weather Intelligence</h3>
+                <p class="desc">
+                    Retrieve real-time meteorological information for your city, together with proactive agricultural alerts and temperature-based guidelines.
+                </p>
+                <ul class="card-features">
+                    <li>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Live local temperature & humidity
+                    </li>
+                    <li>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Proactive rain and storm warning alerts
+                    </li>
+                    <li>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Intelligent scheduling updates
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- CROP PRICE INTELLIGENCE -->
+        <div class="card">
+            <div class="card-img-placeholder">
+                <div class="card-icon">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="1" x2="12" y2="23"></line>
+                        <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                    </svg>
+                </div>
+            </div>
+            <div class="card-content">
+                <h3>Market Intelligence</h3>
+                <p class="desc">
+                    Connect directly to live government commodity databases. Keep track of current market pricing, price histories, and selling trends.
+                </p>
+                <ul class="card-features">
+                    <li>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Live Indian government Mandi API
+                    </li>
+                    <li>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Intelligent trend analysis (Rising / Falling)
+                    </li>
+                    <li>
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        Dynamic pricing records database
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY US SECTION -->
+    <section id="why-us" class="why">
+        <div class="why-content">
+            <h2>Why AgroSmart?</h2>
+            <p>
+                We bridge the gap between advanced data science, AI engineering, and real-world agricultural practices, creating a smart, resilient assistant that supports the backbone of our communities.
+            </p>
+        </div>
+        
+        <!-- STATS SECTION -->
+        <div id="stats" class="stats">
+            <div class="stat">
+                <h2>95%</h2>
+                <p>Prediction Accuracy</p>
+            </div>
+            <div class="stat">
+                <h2>10K+</h2>
+                <p>Farmers Assisted</p>
+            </div>
+            <div class="stat">
+                <h2>24/7</h2>
+                <p>Uptime & AI Support</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-container">
+            <div class="footer-info">
+                <h3>AgroSmart 🌱</h3>
+                <p>Unified digital environment designed to optimize agricultural returns and safeguard farmer wellbeing.</p>
+                <div class="status-badge">
+                    <span class="status-dot"></span>
+                    System Status: Operational
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Platform</h4>
+                <ul>
+                    <li><a href="#features">All Features</a></li>
+                    <li><a href="#why-us">Why AgroSmart</a></li>
+                    <li><a href="#stats">Success Stats</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>System Accounts</h4>
+                <ul>
+                    {% if session.get('user') %}
+                        <li><a href="/dashboard">User Dashboard</a></li>
+                        <li><a href="/logout">Sign Out</a></li>
+                    {% else %}
+                        <li><a href="/login">User Login</a></li>
+                        <li><a href="/register">Create Account</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 AgroSmart Platform. All rights reserved.</p>
+            <p>Built with ❤️ for sustainable agriculture</p>
+        </div>
+    </footer>
+
+    <!-- GLOWING PARTICLES INTERACTION SCRIPT -->
+    <script>
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let particlesArray = [];
+        const numberOfParticles = 40;
+
+        // Set dimensions
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // Particle Class
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 2 + 1;
+                this.speedX = Math.random() * 0.4 - 0.2;
+                this.speedY = Math.random() * -0.5 - 0.1; // Float upward
+                this.color = Math.random() > 0.5 ? 'rgba(0, 255, 136, 0.25)' : 'rgba(0, 242, 254, 0.25)';
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                // Wrap around edges
+                if (this.y < 0) {
+                    this.y = canvas.height;
+                    this.x = Math.random() * canvas.width;
+                }
+                if (this.x < 0 || this.x > canvas.width) {
+                    this.x = Math.random() * canvas.width;
+                }
+            }
+            draw() {
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // Initialize particles
+        function init() {
+            particlesArray = [];
+            for (let i = 0; i < numberOfParticles; i++) {
+                particlesArray.push(new Particle());
+            }
+        }
+        init();
+
+        // Animation Loop
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particlesArray.length; i++) {
+                particlesArray[i].update();
+                particlesArray[i].draw();
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // Spotlight interaction effect on Cards
+        const cards = document.querySelectorAll('.card');
+        cards.forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                card.style.setProperty('--mouse-x', `${x}px`);
+                card.style.setProperty('--mouse-y', `${y}px`);
+            });
+        });
+    </script>
+</body>
+</html>

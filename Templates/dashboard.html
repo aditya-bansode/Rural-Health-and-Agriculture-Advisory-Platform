@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard - AgroSmart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body class="dash-body">
+
+<div class="dash-container">
+
+    <!-- HEADER -->
+    <div class="dash-header">
+           <h2>Welcome, {{ user }} 👋</h2>
+        <div class="header-right">
+            <p class="live-time"></p>   
+            <a href="/logout" class="dash-logout">Logout</a>
+        </div>
+    </div>
+
+    <div class="intro-content">
+
+        <div class="intro-text">
+            <h3>Your Smart Agriculture Assistant 🌱</h3>
+
+            <p>
+                AgroSmart helps farmers make better decisions using AI-powered crop prediction,
+                expert advisory, and health guidance.
+            </p>
+
+            <div class="mini-features">
+                <div>✔ AI Crop Prediction</div>
+                <div>✔ Smart Irrigation</div>
+                <div>✔ Health Guidance</div>
+            </div>
+        </div>
+
+        <div class="intro-image">
+            <img src="{{ url_for('static', filename='images/ai.png') }}" alt="AI Farming">
+        </div>
+
+    </div>
+
+    <!-- MODULE CARDS -->
+    <div class="dash-modules">
+
+        <a href="/smart-farming" class="dash-card">
+            <h3>🌱 Smart Farming</h3>
+            <p>Predict best crops using soil, weather & season data</p>
+        </a>
+
+        <a href="/advisory" class="dash-card">
+            <h3>👨‍🌾 Farmer Advisory</h3>
+            <p>Get fertilizer suggestions & irrigation planning</p>
+        </a>
+
+        <a href="/health" class="dash-card">
+            <h3>❤️ Health Support</h3>
+            <p>Health tips & safety guidance for farmers</p>
+        </a>
+
+    </div>
+
+    <!-- WEATHER SECTION -->
+    <div class="intelligence-row">
+
+            <!-- WEATHER -->
+            <div id="weather-section" class="intelligence-card">
+
+                <h2>🌦 Weather Intelligence</h2>
+
+                <form method="POST" action="/weather" autocomplete="off">
+                    <div class="autocomplete-container">
+                        <input type="text" id="weather-city-input" name="city" placeholder="Enter Location (e.g. Kolhapur)" required>
+                        <div id="autocomplete-list" class="autocomplete-dropdown" style="display: none;"></div>
+                    </div>
+                    <button type="submit">Check</button>
+                </form>
+
+                {% if error %}
+                <div class="error-dialog animate-fade">
+                    <div class="error-dialog-icon">⚠️</div>
+                    <div class="error-dialog-content">
+                        <h4>Location Not Found</h4>
+                        <p>Please enter a valid city or district name to retrieve weather intelligence.</p>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if weather %}
+                <div class="result-box">
+                    <h3>{{ weather.city }}</h3>
+                    <p>🌡 {{ weather.temp }}°C</p>
+                    <p>💧 {{ weather.humidity }}%</p>
+                    <p>🌤 {{ weather.desc }}</p>
+
+                    <div class="advice">
+                        ⚠ {{ weather.advice }}
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+
+            <!-- PRICE -->
+            <div id="price-section" class="intelligence-card">
+
+                <h2>💰 Crop Price Intelligence</h2>
+
+                <form method="POST" action="/get_price" autocomplete="off">
+                    <div class="autocomplete-container">
+                        <input type="text" id="price-location-input" name="location" placeholder="Enter location (e.g. Kolhapur)" required>
+                        <div id="price-location-list" class="autocomplete-dropdown" style="display: none;"></div>
+                    </div>
+                    <div class="autocomplete-container" style="margin-top: 10px;">
+                        <input type="text" id="price-crop-input" name="crop_name" placeholder="Enter crop (e.g. Wheat)" required>
+                        <div id="price-crop-list" class="autocomplete-dropdown" style="display: none;"></div>
+                    </div>
+                    <button type="submit">Check</button>
+                </form>
+
+                {% if price_data %}
+                <div class="result-box">
+
+                    <h3>🌾 {{ price_data.crop }}</h3>
+
+                    <p>📍 {{ price_data.market }}</p>
+                    <p>💰 ₹{{ price_data.latest_price }}/quintal</p>
+                    <p>📊 {{ price_data.trend }}</p>
+
+                    <div class="advice">
+                        {% if "Increasing" in price_data.trend %}
+                            📈 Good time to sell
+                        {% elif "Decreasing" in price_data.trend %}
+                            📉 Wait before selling
+                        {% else %}
+                            ➖ Monitor market
+                        {% endif %}
+                    </div>
+
+                    <!-- Price Trend Chart Visualizer -->
+                    <div class="price-chart-container" style="margin-top: 20px; height: 180px; position: relative; width: 100%;">
+                        <canvas id="priceTrendChart"></canvas>
+                    </div>
+
+                </div>
+                {% endif %}
+
+            </div>
+
+        
+
+    </div>
+
+    <script>
+        window.onload = function() {
+
+            {% if weather or error %}
+                document.getElementById("weather-section").scrollIntoView({ behavior: "smooth" });
+            {% endif %}
+
+            {% if price_data %}
+                document.getElementById("price-section").scrollIntoView({ behavior: "smooth" });
+            {% endif %}
+
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+        function updateTime() {
+            const now = new Date();
+
+            const time = now.toLocaleTimeString('en-IN');
+            const date = now.toLocaleDateString('en-IN');
+
+            const timeElement = document.querySelector(".live-time");
+
+            if (timeElement) {
+                timeElement.innerText = `🕒 ${time} | 📅 ${date}`;
+            }
+        }
+
+        updateTime();
+        setInterval(updateTime, 1000);
+
+        // Indian Cities & Major Crops Autocomplete Dropdown Engine
+        let cities = [];
+        const majorCrops = [
+            "Rice", "Wheat", "Sugarcane", "Cotton", "Jute", 
+            "Coffee", "Tea", "Soybean", "Onion", "Potato", 
+            "Tomato", "Mango", "Banana", "Orange", "Apple", 
+            "Grapes", "Pomegranate", "Coconut", "Maize", 
+            "Chickpea", "Lentil", "Mustard"
+        ];
+
+        // Generic Autocomplete Setup Function
+        function setupAutocomplete(inputEl, listEl, dataSrc, getSearchText, renderItem, onSelectSubmit = false) {
+            if (!inputEl || !listEl) return;
+            let currentFocus = -1;
+
+            inputEl.addEventListener("input", function(e) {
+                const val = this.value;
+                closeAllLists();
+                if (!val || val.length < 1) return false;
+                currentFocus = -1;
+
+                const matches = dataSrc.filter(item => 
+                    getSearchText(item).toLowerCase().startsWith(val.toLowerCase())
+                ).slice(0, 15);
+
+                if (matches.length > 0) {
+                    listEl.style.display = "block";
+                    matches.forEach((item, index) => {
+                        const div = document.createElement("div");
+                        div.setAttribute("class", "autocomplete-item");
+                        div.setAttribute("data-index", index);
+                        
+                        renderItem(div, item);
+                        
+                        div.addEventListener("click", function(e) {
+                            inputEl.value = this.getAttribute("data-name") || this.innerText;
+                            closeAllLists();
+                            if (onSelectSubmit) {
+                                inputEl.form.submit();
+                            }
+                        });
+                        
+                        listEl.appendChild(div);
+                    });
+                } else {
+                    listEl.style.display = "none";
+                }
+            });
+
+            inputEl.addEventListener("keydown", function(e) {
+                const items = listEl.getElementsByClassName("autocomplete-item");
+                if (e.keyCode === 40) { // Arrow Down
+                    e.preventDefault();
+                    currentFocus++;
+                    addActive(items);
+                } else if (e.keyCode === 38) { // Arrow Up
+                    e.preventDefault();
+                    currentFocus--;
+                    addActive(items);
+                } else if (e.keyCode === 13) { // Enter
+                    if (currentFocus > -1) {
+                        e.preventDefault();
+                        if (items[currentFocus]) {
+                            items[currentFocus].click();
+                        }
+                    }
+                } else if (e.keyCode === 27) { // Escape
+                    closeAllLists();
+                }
+            });
+
+            function addActive(items) {
+                if (!items || items.length === 0) return false;
+                removeActive(items);
+                if (currentFocus >= items.length) currentFocus = 0;
+                if (currentFocus < 0) currentFocus = items.length - 1;
+                
+                items[currentFocus].classList.add("active");
+                
+                const containerHeight = listEl.clientHeight;
+                const itemTop = items[currentFocus].offsetTop;
+                const itemHeight = items[currentFocus].clientHeight;
+                
+                if (itemTop + itemHeight > listEl.scrollTop + containerHeight) {
+                    listEl.scrollTop = itemTop + itemHeight - containerHeight;
+                } else if (itemTop < listEl.scrollTop) {
+                    listEl.scrollTop = itemTop;
+                }
+            }
+
+            function removeActive(items) {
+                for (let i = 0; i < items.length; i++) {
+                    items[i].classList.remove("active");
+                }
+            }
+
+            function closeAllLists() {
+                listEl.innerHTML = "";
+                listEl.style.display = "none";
+            }
+
+            document.addEventListener("click", function (e) {
+                if (e.target !== inputEl && e.target !== listEl) {
+                    closeAllLists();
+                }
+            });
+        }
+
+        // Fetch cities dataset and initialize autocompletes
+        fetch('/static/js/cities.json')
+            .then(response => response.json())
+            .then(data => {
+                cities = data;
+                
+                // 1. Weather Location Autocomplete (Submit on select)
+                setupAutocomplete(
+                    document.getElementById("weather-city-input"),
+                    document.getElementById("autocomplete-list"),
+                    cities,
+                    item => `${item.name} ${item.state}`,
+                    (div, item) => {
+                        div.setAttribute("data-name", item.name);
+                        div.innerHTML = `<span class="city-name">${item.name}</span><span class="state-name">${item.state}</span>`;
+                    },
+                    true
+                );
+
+                // 2. Price Location Autocomplete
+                setupAutocomplete(
+                    document.getElementById("price-location-input"),
+                    document.getElementById("price-location-list"),
+                    cities,
+                    item => `${item.name} ${item.state}`,
+                    (div, item) => {
+                        div.setAttribute("data-name", item.name);
+                        div.innerHTML = `<span class="city-name">${item.name}</span><span class="state-name">${item.state}</span>`;
+                    },
+                    false
+                );
+            })
+            .catch(err => console.error("Error loading cities database:", err));
+
+        // 3. Price Crop Autocomplete
+        setupAutocomplete(
+            document.getElementById("price-crop-input"),
+            document.getElementById("price-crop-list"),
+            majorCrops,
+            item => item,
+            (div, item) => {
+                div.setAttribute("data-name", item);
+                div.innerHTML = `<span class="city-name">${item}</span><span class="state-name">Crop</span>`;
+            },
+            false
+        );
+
+        // 4. Render Crop Price Trend Chart
+        {% if price_data %}
+        const priceCtx = document.getElementById('priceTrendChart').getContext('2d');
+        const priceGradient = priceCtx.createLinearGradient(0, 0, 0, 180);
+        priceGradient.addColorStop(0, 'rgba(0, 255, 204, 0.25)');
+        priceGradient.addColorStop(1, 'rgba(0, 255, 204, 0.0)');
+
+        new Chart(priceCtx, {
+            type: 'line',
+            data: {
+                labels: {{ price_data.dates | tojson }},
+                datasets: [{
+                    label: 'Price (Rs/quintal)',
+                    data: {{ price_data.prices | tojson }},
+                    borderColor: '#00ffcc',
+                    borderWidth: 2,
+                    backgroundColor: priceGradient,
+                    fill: true,
+                    tension: 0.4,
+                    pointBackgroundColor: '#00ffcc',
+                    pointBorderColor: '#ffffff',
+                    pointBorderWidth: 1,
+                    pointRadius: 4,
+                    pointHoverRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(15, 32, 39, 0.95)',
+                        titleColor: '#ffffff',
+                        bodyColor: '#00ffcc',
+                        borderColor: 'rgba(255, 255, 255, 0.15)',
+                        borderWidth: 1,
+                        padding: 10,
+                        displayColors: false,
+                        callbacks: {
+                            label: function(context) {
+                                return 'Rs ' + context.parsed.y + ' / quintal';
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: '#a0aec0',
+                            font: {
+                                size: 10,
+                                family: 'Poppins'
+                            }
+                        }
+                    },
+                    y: {
+                        grid: {
+                            color: 'rgba(255, 255, 255, 0.05)'
+                        },
+                        ticks: {
+                            color: '#a0aec0',
+                            font: {
+                                size: 10,
+                                family: 'Poppins'
+                            },
+                            callback: function(value) {
+                                return 'Rs ' + value;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        {% endif %}
+
+        });        
+    </script>
+
+
+</body>
+</html>

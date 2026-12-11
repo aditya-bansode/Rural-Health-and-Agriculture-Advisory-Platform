@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Farmer Advisory</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/advisory.css') }}">
+</head>
+
+<body class="adv-body">
+
+<div class="adv-container">
+
+    <h1>👨‍🌾 Farmer Advisory</h1>
+    <p>Get fertilizer suggestions & irrigation planning</p>
+
+    <!-- BUTTONS -->
+    <div class="mode-section">
+        <button onclick="useLastCrop()" class="mode-btn">🤖 Use Last Prediction</button>
+        <button onclick="showManual()" class="mode-btn">✍️ Select Manually</button>
+    </div>
+
+    <!-- MANUAL FORM -->
+    <form method="POST" action="/advisory/manual" id="manualForm" style="display:none;" class="adv-form">
+
+        <!-- SELECT OPTION -->
+        <select name="crop">
+            <option value="">Select Crop (optional)</option>
+            <option value="rice">Rice</option>
+            <option value="mango">Mango</option>
+            <option value="orange">Orange</option>
+            <option value="coffee">Coffee</option>
+        </select>
+
+        <p style="margin:10px 0;">OR</p>
+
+        <!-- TYPE INPUT -->
+        <input type="text" name="custom_crop" placeholder="Type your crop (e.g. wheat, cotton)" />
+
+        <!-- SOIL -->
+        <select name="soil">
+            <option value="">Select Soil</option>
+            <option value="loamy">Loamy</option>
+            <option value="sandy">Sandy</option>
+            <option value="clayey">Clayey</option>
+        </select>
+
+        <!-- SEASON -->
+        <select name="season">
+            <option value="">Select Season</option>
+            <option value="summer">Summer</option>
+            <option value="monsoon">Monsoon</option>
+            <option value="winter">Winter</option>
+        </select>
+
+        <button type="submit" class="mode-btn">Get Advisory</button>
+    </form>
+
+    <!-- RESULT -->
+    {% if advice %}
+    <div class="result-card">
+
+        <h2>🌾 Crop: {{ crop }}</h2>
+
+        <div class="advice-grid">
+
+            <!-- LEFT -->
+            <div>
+                <div class="advice-box">
+                    <h3>🌱 Fertilizer Suggestions</h3>
+                    <ul>
+                        {% for f in advice.fertilizer %}
+                        <li>{{ f }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="advice-box">
+                    <h3>📅 Crop Care Timeline</h3>
+                    <ul>
+                        <li>Week 1–2 → Sowing</li>
+                        <li>Week 3–5 → Fertilizer</li>
+                        <li>Week 6–10 → Irrigation</li>
+                        <li>Final → Harvest</li>
+                    </ul>
+                </div>
+
+                <div class="advice-box">
+                    <h3>💰 Market Insight</h3>
+                    <ul>
+                        <li>High demand crop</li>
+                        <li>Sell after harvest</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- RIGHT -->
+            <div>
+                <div class="advice-box">
+                    <h3>💧 Irrigation Planning</h3>
+                    <ul>
+                        {% for i in advice.irrigation %}
+                        <li>{{ i }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="advice-box">
+                    <h3>🐛 Pest & Disease Alerts</h3>
+                    <ul>
+                        <li>Check leaves regularly</li>
+                        <li>Use neem oil spray</li>
+                        <li>Avoid overwatering</li>
+                    </ul>
+                </div>
+
+                <div class="advice-box">
+                    <h3>🌦 Weather Tips</h3>
+                    <ul>
+                        <li>Avoid irrigation before rain</li>
+                        <li>Protect from heavy rain</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="warning-box">
+            ⚠️ Smart Warning: Improper irrigation may reduce yield
+        </div>
+
+    </div>
+    {% endif %}
+
+    <a href="/dashboard" class="back-btn">← Back to Dashboard</a>
+
+</div>
+
+<!-- 🔥 SMART MESSAGE -->
+<p class="chat-hint-floating">
+    ❓ Not found your crop? Ask here 💬
+</p>
+
+<!-- 💬 FLOAT BUTTON -->
+<div class="chat-toggle" onclick="toggleChat()">
+    💬
+</div>
+
+<!-- 💬 CHAT POPUP -->
+<div id="chat-popup" class="chat-popup">
+
+    <div class="chat-header">
+        🤖 Agro Assistant
+        <span onclick="toggleChat()">✖</span>
+    </div>
+
+    <div id="chat-box"></div>
+
+    <form id="chat-form">
+        <input type="text" id="user-input" placeholder="Ask about any crop..." required>
+        <button type="submit">Send</button>
+    </form>
+
+</div>
+
+<!-- ✅ FIXED SCRIPT -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    function toggleChat() {
+        let chat = document.getElementById("chat-popup");
+
+        if (chat.style.display === "flex") {
+            chat.style.display = "none";
+        } else {
+            chat.style.display = "flex";
+        }
+    }
+
+    window.toggleChat = toggleChat;
+
+    function showManual() {
+        document.getElementById("manualForm").style.display = "block";
+    }
+
+    window.showManual = showManual;
+
+    function useLastCrop() {
+        window.location.href = "/advisory/auto";
+    }
+
+    window.useLastCrop = useLastCrop;
+
+    const form = document.getElementById("chat-form");
+
+    if (form) {
+        form.addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            let input = document.getElementById("user-input");
+            let message = input.value;
+
+            let chatBox = document.getElementById("chat-box");
+
+            chatBox.innerHTML += `<div class="user-msg">${message}</div>`;
+
+            let res = await fetch("/chatbot", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({message})
+            });
+
+            let data = await res.json();
+
+            chatBox.innerHTML += `<div class="bot-msg">${data.reply}</div>`;
+
+            input.value = "";
+
+            chatBox.scrollTop = chatBox.scrollHeight;
+        });
+    }
+
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,165 @@
+/* BACKGROUND ANIMATION */
+.auth-bg {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    font-family: 'Poppins', sans-serif;
+
+    background: linear-gradient(-45deg, #0f2027, #203a43, #2c5364, #1b5e20);
+    background-size: 400% 400%;
+    animation: authGradient 10s ease infinite;
+}
+
+@keyframes authGradient {
+    0% { background-position: 0% }
+    50% { background-position: 100% }
+    100% { background-position: 0% }
+}
+
+/* MAIN WRAPPER */
+.auth-wrapper {
+    width: 800px;
+    display: flex;
+    border-radius: 20px;
+    overflow: hidden;
+
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(15px);
+
+    box-shadow: 0 0 30px rgba(0,255,200,0.2);
+
+    animation: authFade 1s ease;
+}
+
+@keyframes authFade {
+    from {
+        opacity: 0;
+        transform: translateY(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* LEFT INFO */
+.auth-info {
+    width: 50%;
+    padding: 40px;
+
+    background: linear-gradient(135deg, #00ffcc, #4CAF50);
+    color: black;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    text-align: center;
+}
+
+.auth-info h1 {
+    font-size: 32px;
+}
+
+.auth-info p {
+    font-size: 14px;
+}
+
+/* FORM BOX */
+.auth-form-box {
+    width: 50%;
+    padding: 40px;
+    color: white;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+/* INPUT GROUP */
+.auth-input-group {
+    position: relative;
+    margin: 15px 0;
+}
+
+/* INPUT */
+.auth-input-group input {
+    width: 100%;
+    padding: 12px;
+
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.2);
+
+    background: rgba(255,255,255,0.05);
+    color: white;
+    outline: none;
+
+    transition: 0.3s;
+}
+
+/* LABEL */
+.auth-input-group label {
+    position: absolute;
+    left: 12px;
+    top: 12px;
+    font-size: 13px;
+    color: #aaa;
+
+    transition: 0.3s;
+}
+
+/* FLOAT EFFECT */
+.auth-input-group input:focus + label,
+.auth-input-group input:valid + label {
+    top: -8px;
+    font-size: 10px;
+    color: #00ffcc;
+}
+
+/* INPUT FOCUS GLOW */
+.auth-input-group input:focus {
+    border-color: #00ffcc;
+    box-shadow: 0 0 10px rgba(0,255,200,0.5);
+}
+
+/* BUTTON */
+.auth-btn {
+    padding: 12px;
+    border-radius: 25px;
+    border: none;
+
+    background: linear-gradient(90deg, #00ffcc, #4CAF50);
+    color: black;
+    font-weight: bold;
+
+    cursor: pointer;
+    margin-top: 15px;
+
+    transition: 0.3s;
+}
+
+/* BUTTON HOVER */
+.auth-btn:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(0,255,200,0.6);
+}
+
+/* SWITCH TEXT */
+.auth-switch {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.auth-switch a {
+    color: #00ffcc;
+    text-decoration: none;
+}
+
+/* REVERSE LAYOUT FOR REGISTER */
+.auth-reverse {
+    flex-direction: row-reverse;
+}

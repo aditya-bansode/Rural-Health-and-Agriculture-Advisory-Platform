@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register - AgroSmart</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+
+<body class="auth-bg">
+
+<div class="auth-wrapper auth-reverse">
+
+    <!-- FORM (LEFT NOW) -->
+    <div class="auth-form-box">
+
+        <h2>Create Account ✨</h2>
+
+        <form method="POST" action="/register">
+
+            <div class="auth-input-group">
+                <input type="text" name="username" required>
+                <label>Username</label>
+            </div>
+
+            <div class="auth-input-group">
+                <input type="email" name="email" required>
+                <label>Email</label>
+            </div>
+
+            <div class="auth-input-group">
+                <input type="password" name="password" required>
+                <label>Password</label>
+            </div>
+
+            <button class="auth-btn">Register</button>
+
+        </form>
+
+        <p class="auth-switch">
+            Already have an account? <a href="/login">Login</a>
+        </p>
+
+    </div>
+
+    <!-- INFO (RIGHT NOW) -->
+    <div class="auth-info">
+        <h1>Join AgroSmart 🌱</h1>
+        <p>Start smart farming with AI-powered insights</p>
+    </div>
+
+</div>
+
+</body>
+</html>

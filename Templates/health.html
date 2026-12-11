@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Health Support</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/health.css') }}">
+</head>
+
+<body class="health-body">
+
+<div class="health-container">
+
+    <h1>❤️ Health Support</h1>
+    <p>Safety tips & guidance for farmers</p>
+
+    <div class="health-grid">
+
+            <div class="health-card big-input">
+        <h3>🤖 Describe Your Problem</h3>
+
+        <form method="POST" action="/health-check">
+            <input type="text" name="problem" placeholder="e.g. dizziness after spraying pesticide" required>
+            <button type="submit">Analyze</button>
+        </form>
+        {% if solution %}
+        <div class="health-card result {{ severity }}">
+            <h3>🧠 AI Health Advice</h3>
+            <p>{{ solution }}</p>
+
+            {% if severity == "danger" %}
+            <p class="alert">🚨 Immediate medical attention required!</p>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+
+        <!-- DAILY -->
+        <div class="health-card">
+            <h3>🌞 Daily Safety Tips</h3>
+            <ul>
+                {% for t in tips.daily %}
+                <li>{{ t }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- CHEMICAL -->
+        <div class="health-card">
+            <h3>🧪 Chemical Safety</h3>
+            <ul>
+                {% for t in tips.chemical %}
+                <li>{{ t }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- SEASON -->
+        <div class="health-card">
+            <h3>🌦 Seasonal Care</h3>
+            <ul>
+                {% for t in tips.seasonal %}
+                <li>{{ t }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- FIRST AID -->
+        <div class="health-card">
+            <h3>🚑 First Aid</h3>
+            <ul>
+                {% for t in tips.first_aid %}
+                <li>{{ t }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- EMERGENCY -->
+        <div class="health-card emergency">
+            <h3>🚨 Emergency Quick Help</h3>
+
+            <div class="emergency-grid">
+                <a href="tel:108">🚑 Ambulance (108)</a>
+                <a href="tel:100">👮 Police (100)</a>
+                <a href="tel:101">🔥 Fire (101)</a>
+                <a href="tel:18001801551">🌾 Kisan Help</a>
+            </div>
+        </div>
+
+    </div>
+
+    <a href="/dashboard" class="back-btn">← Back</a>
+
+</div>
+
+</body>
+</html>

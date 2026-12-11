@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Farming</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/smart.css') }}">
+</head>
+
+<body class="sf-body">
+
+<div class="sf-container">
+
+    <!-- MAIN WRAPPER (LEFT + RIGHT) -->
+    <div class="sf-wrapper">
+
+        <!-- LEFT SIDE (GUIDE) -->
+        <div class="guide-section">
+
+            <h2>🧠 Smart Help Guide</h2>
+            <p>Not sure what to select? Use this simple guide 👇</p>
+
+            <div class="guide-card">
+                <h3>🌱 Soil Type Guide</h3>
+                <ul>
+                    <li><b>Loamy</b> → Soft, fertile (Best)</li>
+                    <li><b>Sandy</b> → Dry, drains fast</li>
+                    <li><b>Clayey</b> → Sticky, holds water</li>
+                </ul>
+            </div>
+
+            <div class="guide-card">
+                <h3>🌧 Rainfall Guide</h3>
+                <ul>
+                    <li>Low → 50 – 150 mm</li>
+                    <li>Medium → 150 – 300 mm</li>
+                    <li>High → 300+ mm</li>
+                </ul>
+                <p class="tip">Tip: Search "rainfall in your area"</p>
+            </div>
+
+            <div class="guide-card">
+                <h3>☀️ Season Guide</h3>
+                <ul>
+                    <li><b>Summer</b> → March – June</li>
+                    <li><b>Monsoon</b> → June – September</li>
+                    <li><b>Winter</b> → October – February</li>
+                </ul>
+            </div>
+
+        </div>
+
+        <!-- RIGHT SIDE (FORM) -->
+        <div class="form-section">   
+
+            <h1>🌱 Smart Farming AI</h1>
+            <p>Get intelligent crop recommendations</p>
+
+            <form action="/predict" method="POST" class="sf-form">
+
+                <div class="input-box">
+                    <span>🌍</span>
+                    <select name="soil" required>
+                        <option value="" disabled selected>Select Soil Type</option>
+                        <option value="loamy">Loamy</option>
+                        <option value="sandy">Sandy</option>
+                        <option value="clayey">Clayey</option>
+                    </select>
+                </div>
+
+                <div class="input-box">
+                    <span>🌧️</span>
+                    <input type="number" name="rainfall" placeholder="Enter Rainfall (mm)" required>
+                </div>
+
+                <div class="input-box">
+                    <span>☀️</span>
+                    <select name="season" required>
+                        <option value="" disabled selected>Select Season</option>
+                        <option value="summer">Summer</option>
+                        <option value="monsoon">Monsoon</option>
+                        <option value="winter">Winter</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="sf-btn">🚀 Predict Crop</button>
+            </form>
+
+            <div id="loading" class="loading">
+                <div class="loader"></div>
+                <p>🤖 AI is analyzing your farm data...</p>
+            </div>
+
+            {% if crop %}
+            <div class="result-card">
+                <h2>🌾 Recommended Crop</h2>
+                <p>{{ crop }}</p>
+                <div class="reason-box">
+                    <h3>Why this crop?</h3>
+                    <p>{{ reason }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+        </div>
+
+    </div> <!-- ✅ wrapper properly closed -->
+
+    <!-- HISTORY (FULL WIDTH BELOW) -->
+    <div class="history-section">
+        <h2>📊 Your Recent Predictions</h2>
+
+        {% if history %}
+        <table>
+            <tr>
+                <th>Soil</th>
+                <th>Rainfall</th>
+                <th>Season</th>
+                <th>Crop</th>
+                <th>Date</th>
+            </tr>
+
+            {% for row in history %}
+            <tr>
+                <td>{{ row[0] }}</td>
+                <td>{{ row[1] }} mm</td>
+                <td>{{ row[2] }}</td>
+                <td class="highlight">{{ row[3] }}</td>
+                <td>{{ row[4] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p>No history yet</p>
+        {% endif %}
+    </div>
+
+    <a href="/dashboard" class="back-btn">← Back to Dashboard</a>
+
+</div>
+
+<script>
+    const form = document.querySelector(".sf-form");
+    const loading = document.getElementById("loading");
+    const button = document.querySelector(".sf-btn");
+
+    form.addEventListener("submit", function(e) {
+        e.preventDefault(); // stop instant submit
+
+        // Show loading
+        loading.style.display = "block";
+
+        // Disable button (important UX)
+        button.disabled = true;
+        button.innerText = "Analyzing...";
+
+        // Fake AI delay
+        setTimeout(() => {
+            form.submit();
+        }, 2500); // 2.5 seconds
+    });
+</script>
+
+</body>
+</html>
