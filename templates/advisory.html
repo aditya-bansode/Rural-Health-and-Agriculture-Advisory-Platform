@@ -55,6 +55,12 @@
     </form>
 
     <!-- RESULT -->
+    {% if error %}
+    <div class="warning-box">
+        ⚠️ {{ error }}
+    </div>
+    {% endif %}
+
     {% if advice %}
     <div class="result-card">
 

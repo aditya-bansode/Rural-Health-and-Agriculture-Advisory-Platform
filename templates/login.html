@@ -20,6 +20,10 @@
 
         <h2>Login</h2>
 
+        {% if error %}
+        <p style="color: #ff6b6b; margin-bottom: 12px; font-size: 14px;">{{ error }}</p>
+        {% endif %}
+
         <form method="POST" action="/login">
 
             <div class="auth-input-group">

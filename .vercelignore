@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+.env
+.git/
+crop_data.csv
+model.pkl
+train_model.py
+check_dataset.py
+agriculture.db
