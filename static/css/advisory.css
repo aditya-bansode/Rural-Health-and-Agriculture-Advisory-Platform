@@ -10,7 +10,8 @@
     width: 100%;
     max-width: 1400px;
     margin: auto;
-    padding: 20 40px;
+    padding: 20px 40px;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
     justify-content: center;

@@ -54,6 +54,10 @@
             <h1>🌱 Smart Farming AI</h1>
             <p>Get intelligent crop recommendations</p>
 
+            {% if error %}
+            <p style="color: #ff6b6b; margin-bottom: 15px; font-weight: 600;">⚠️ {{ error }}</p>
+            {% endif %}
+
             <form action="/predict" method="POST" class="sf-form">
 
                 <div class="input-box">

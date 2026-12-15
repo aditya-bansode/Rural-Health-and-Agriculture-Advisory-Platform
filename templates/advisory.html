@@ -173,11 +173,14 @@ document.addEventListener("DOMContentLoaded", function () {
 
     function toggleChat() {
         let chat = document.getElementById("chat-popup");
+        let hint = document.querySelector(".chat-hint-floating");
 
         if (chat.style.display === "flex") {
             chat.style.display = "none";
+            if (hint) hint.style.display = "block";
         } else {
             chat.style.display = "flex";
+            if (hint) hint.style.display = "none";
         }
     }
 
@@ -202,23 +205,35 @@ document.addEventListener("DOMContentLoaded", function () {
             e.preventDefault();
 
             let input = document.getElementById("user-input");
-            let message = input.value;
+            let message = input.value.trim();
+            if (!message) return;
 
             let chatBox = document.getElementById("chat-box");
 
-            chatBox.innerHTML += `<div class="user-msg">${message}</div>`;
-
-            let res = await fetch("/chatbot", {
-                method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({message})
-            });
-
-            let data = await res.json();
-
-            chatBox.innerHTML += `<div class="bot-msg">${data.reply}</div>`;
+            const userDiv = document.createElement("div");
+            userDiv.className = "user-msg";
+            userDiv.textContent = message;
+            chatBox.appendChild(userDiv);
 
             input.value = "";
+
+            try {
+                let res = await fetch("/chatbot", {
+                    method: "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify({message})
+                });
+                let data = await res.json();
+                const botDiv = document.createElement("div");
+                botDiv.className = "bot-msg";
+                botDiv.textContent = data.reply || "Unable to respond right now.";
+                chatBox.appendChild(botDiv);
+            } catch (err) {
+                const botDiv = document.createElement("div");
+                botDiv.className = "bot-msg";
+                botDiv.textContent = "Network error. Please try again.";
+                chatBox.appendChild(botDiv);
+            }
 
             chatBox.scrollTop = chatBox.scrollHeight;
         });

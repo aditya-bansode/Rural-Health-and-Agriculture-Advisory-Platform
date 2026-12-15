@@ -241,9 +241,14 @@ def home():
 @app.route("/register", methods=["GET", "POST"])
 def register():
     if request.method == "POST":
-        username = request.form["username"].strip()
-        email = request.form["email"].strip().lower()
-        password_hash = generate_password_hash(request.form["password"])
+        username = request.form.get("username", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        raw_password = request.form.get("password", "")
+        if not username or not email or not raw_password:
+            return render_template(
+                "register.html", error="All fields are required."
+            )
+        password_hash = generate_password_hash(raw_password)
 
         existing = db_fetchone("SELECT id FROM users WHERE email=%s", (email,))
         if existing:
@@ -303,9 +308,31 @@ def predict():
     if "user" not in session:
         return redirect("/")
 
-    soil = request.form["soil"].lower()
-    rainfall = float(request.form["rainfall"])
-    season = request.form["season"].lower()
+    soil = request.form.get("soil", "").strip().lower()
+    season = request.form.get("season", "").strip().lower()
+    try:
+        rainfall = float(request.form.get("rainfall", ""))
+        if rainfall < 0:
+            raise ValueError("negative rainfall")
+    except (ValueError, TypeError):
+        history = _get_prediction_history(session["user"])
+        return render_template(
+            "smart_farming.html",
+            history=history,
+            error="Please enter a valid non-negative rainfall value.",
+        )
+
+    if soil not in ("loamy", "sandy", "clayey") or season not in (
+        "summer",
+        "monsoon",
+        "winter",
+    ):
+        history = _get_prediction_history(session["user"])
+        return render_template(
+            "smart_farming.html",
+            history=history,
+            error="Please select valid soil type and season.",
+        )
 
     if soil == "loamy":
         N = random.randint(40, 80)
@@ -621,7 +648,9 @@ def health_check():
     if "user" not in session:
         return redirect("/")
 
-    problem = request.form["problem"].lower()
+    problem = request.form.get("problem", "").strip().lower()
+    if not problem:
+        return redirect("/health")
     severity = "normal"
 
     if any(word in problem for word in ["faint", "unconscious", "not breathing"]):
@@ -671,43 +700,90 @@ def health_check():
     )
 
 
+def _fetch_open_meteo_weather(city):
+    """Fallback weather lookup using Open-Meteo (no API key required)."""
+    geo_url = f"https://geocoding-api.open-meteo.com/v1/search?name={requests.utils.quote(city)}&count=1"
+    geo_res = requests.get(geo_url, timeout=5).json()
+    results = geo_res.get("results") or []
+    if not results:
+        return None
+
+    lat = results[0]["latitude"]
+    lon = results[0]["longitude"]
+    wx_url = (
+        f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
+        "&current=temperature_2m,relative_humidity_2m,weather_code"
+    )
+    wx_res = requests.get(wx_url, timeout=5).json()
+    current = wx_res.get("current")
+    if not current:
+        return None
+
+    code = current.get("weather_code", 0)
+    wmo_desc = {
+        0: "clear sky",
+        1: "mainly clear",
+        2: "partly cloudy",
+        3: "overcast",
+        45: "foggy",
+        48: "depositing rime fog",
+        51: "light drizzle",
+        53: "moderate drizzle",
+        55: "dense drizzle",
+        61: "slight rain",
+        63: "moderate rain",
+        65: "heavy rain",
+        71: "slight snow",
+        80: "rain showers",
+        95: "thunderstorm",
+    }
+    desc = wmo_desc.get(code, "moderate weather")
+    return current["temperature_2m"], current["relative_humidity_2m"], desc
+
+
 @app.route("/weather", methods=["POST"])
 def weather():
-    city = request.form["city"].strip()
-    if not OPENWEATHER_API_KEY:
+    city = request.form.get("city", "").strip()
+    if not city:
         return render_template(
             "dashboard.html",
             user=session.get("user"),
-            error="Weather API key is not configured",
+            error="Please enter a city name",
             weather=session.get("weather"),
             price_data=session.get("price_data"),
         )
 
-    url = f"https://api.openweathermap.org/data/2.5/weather?q={city}&appid={OPENWEATHER_API_KEY}&units=metric"
+    temp = None
+    humidity = None
+    weather_desc = None
 
-    try:
-        response = requests.get(url, timeout=5).json()
-    except Exception:
+    if OPENWEATHER_API_KEY:
+        url = f"https://api.openweathermap.org/data/2.5/weather?q={requests.utils.quote(city)}&appid={OPENWEATHER_API_KEY}&units=metric"
+        try:
+            response = requests.get(url, timeout=5).json()
+            if response.get("cod") == 200:
+                temp = response["main"]["temp"]
+                humidity = response["main"]["humidity"]
+                weather_desc = response["weather"][0]["description"]
+        except Exception:
+            pass
+
+    if temp is None:
+        try:
+            fallback = _fetch_open_meteo_weather(city)
+            if fallback:
+                temp, humidity, weather_desc = fallback
+        except Exception:
+            pass
+
+    if temp is None:
         return render_template(
             "dashboard.html",
             user=session.get("user"),
-            error="Weather service unavailable",
+            error="Location Not Found",
             weather=session.get("weather"),
             price_data=session.get("price_data"),
         )
-
-    if response.get("cod") != 200:
-        return render_template(
-            "dashboard.html",
-            user=session.get("user"),
-            error="Invalid city",
-            weather=session.get("weather"),
-            price_data=session.get("price_data"),
-        )
-
-    temp = response["main"]["temp"]
-    humidity = response["main"]["humidity"]
-    weather_desc = response["weather"][0]["description"]
 
     if temp > 35:
         advice = "🔥 High temperature - avoid working in afternoon"
@@ -736,8 +812,15 @@ def weather():
 
 @app.route("/get_price", methods=["POST"])
 def get_price():
-    crop = request.form["crop_name"].strip().capitalize()
-    location = request.form["location"].strip().capitalize()
+    crop = request.form.get("crop_name", "").strip().capitalize()
+    location = request.form.get("location", "").strip().capitalize()
+    if not crop or not location:
+        return render_template(
+            "dashboard.html",
+            user=session.get("user"),
+            price_data=session.get("price_data"),
+            weather=session.get("weather"),
+        )
 
     data = None
     if DATA_GOV_API_KEY:
@@ -864,7 +947,14 @@ def get_price():
 # LOGOUT
 @app.route("/logout")
 def logout():
-    session.pop("user", None)
+    for key in (
+        "user",
+        "weather",
+        "price_data",
+        "recent_predictions",
+        "_ephemeral_user",
+    ):
+        session.pop(key, None)
     return redirect("/")
 
 

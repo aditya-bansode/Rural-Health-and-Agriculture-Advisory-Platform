@@ -22,6 +22,7 @@
 /* MAIN WRAPPER */
 .auth-wrapper {
     width: 800px;
+    max-width: 95%;
     display: flex;
     border-radius: 20px;
     overflow: hidden;
@@ -162,4 +163,17 @@
 /* REVERSE LAYOUT FOR REGISTER */
 .auth-reverse {
     flex-direction: row-reverse;
+}
+
+@media (max-width: 768px) {
+    .auth-wrapper,
+    .auth-reverse {
+        flex-direction: column;
+    }
+
+    .auth-info,
+    .auth-form-box {
+        width: 100%;
+        box-sizing: border-box;
+    }
 }
